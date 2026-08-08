@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info:
+  title: Solidity Labs Blog API
+  version: 1.1.0
+servers:
+  - url: http://localhost:5001/api
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Error:
+      type: object
+      required: [success, message, code, errors, requestId]
+      properties:
+        success: { const: false }
+        message: { type: string }
+        code: { type: string }
+        errors: { type: array, items: { type: object } }
+        requestId: { type: string }
+paths:
+  /health:
+    get: { summary: Liveness, responses: { '200': { description: Alive } } }
+  /ready:
+    get: { summary: Database readiness, responses: { '200': { description: Ready }, '503': { description: Not ready } } }
+  /auth/login:
+    post:
+      summary: Log in and establish a rotating refresh session
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string, format: password } } } } } }
+      responses: { '200': { description: Authenticated }, '401': { description: Invalid credentials } }
+  /auth/refresh:
+    post: { summary: Rotate refresh session, responses: { '200': { description: Refreshed }, '401': { description: Invalid refresh token } } }
+  /auth/logout:
+    post: { summary: Revoke refresh session, responses: { '204': { description: Logged out } } }
+  /blogs:
+    get: { security: [ { bearerAuth: [] } ], summary: List posts, responses: { '200': { description: Paginated posts } } }
+    post: { security: [ { bearerAuth: [] } ], summary: Create post, responses: { '201': { description: Created } } }
+  /blogs/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { security: [ { bearerAuth: [] } ], summary: Get post, responses: { '200': { description: Post }, '404': { description: Missing } } }
+    put: { security: [ { bearerAuth: [] } ], summary: Update post with version or If-Match, responses: { '200': { description: Updated }, '409': { description: Stale version } } }
+    delete: { security: [ { bearerAuth: [] } ], summary: Delete post, responses: { '200': { description: Deleted } } }
+  /media/upload:
+    post:
+      security: [ { bearerAuth: [] } ]
+      summary: Upload an image (maximum 5 MB)
+      requestBody: { required: true, content: { multipart/form-data: { schema: { type: object, required: [image, altText], properties: { image: { type: string, format: binary }, altText: { type: string } } } } } }
+      responses: { '201': { description: Uploaded }, '413': { description: Too large } }
+  /tags:
+    get: { security: [ { bearerAuth: [] } ], summary: List tags, responses: { '200': { description: Tags } } }
+  /authors:
+    get: { security: [ { bearerAuth: [] } ], summary: List authors, responses: { '200': { description: Authors } } }
+  /series:
+    get: { security: [ { bearerAuth: [] } ], summary: List series, responses: { '200': { description: Series } } }
+  /redirects:
+    get: { security: [ { bearerAuth: [] } ], summary: List redirects, responses: { '200': { description: Redirects } } }
+  /analytics/event:
+    post: { summary: Record an allowlisted event, responses: { '201': { description: Recorded }, '400': { description: Invalid event } } }
+  /newsletter/subscribe:
+    post: { summary: Subscribe with explicit consent, responses: { '201': { description: Subscribed } } }

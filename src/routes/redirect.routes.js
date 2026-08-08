@@ -1,0 +1,12 @@
+const express = require("express");
+const { body } = require("express-validator");
+const validate = require("../middleware/validate.middleware");
+const adminOnly = require("../middleware/role.middleware")("admin");
+const c = require("../controllers/redirect.controller");
+const router = express.Router();
+router.use(adminOnly);
+router.get("/", c.getRedirects);
+router.post("/", [body("fromSlug").trim().notEmpty(), body("toSlug").trim().notEmpty(), body("type").optional().isIn([301, 302, 307, 308])], validate, c.createRedirect);
+router.put("/:id", body("type").optional().isIn([301, 302, 307, 308]), validate, c.updateRedirect);
+router.delete("/:id", c.deleteRedirect);
+module.exports = router;

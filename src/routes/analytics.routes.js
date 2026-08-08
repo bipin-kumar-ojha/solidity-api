@@ -1,0 +1,12 @@
+const express = require("express");
+const { body } = require("express-validator");
+const protect = require("../middleware/auth.middleware");
+const validate = require("../middleware/validate.middleware");
+const c = require("../controllers/analytics.controller");
+const rateLimit = require("../middleware/rateLimit.middleware");
+const router = express.Router();
+const events = ["page_view", "share", "scroll_depth", "cta_click", "newsletter_view", "newsletter_signup"];
+router.post("/event", rateLimit({ windowMs: 60000, max: 60 }), [body("eventType").isIn(events), body("scrollDepth").optional().isFloat({ min: 0, max: 100 })], validate, c.recordEvent);
+router.get("/summary", protect, c.getAnalyticsSummary);
+router.get("/posts/:slug", protect, c.getPostAnalytics);
+module.exports = router;

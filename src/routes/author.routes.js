@@ -1,0 +1,12 @@
+const express = require("express");
+const { body } = require("express-validator");
+const validate = require("../middleware/validate.middleware");
+const adminOnly = require("../middleware/role.middleware")("admin");
+const c = require("../controllers/author.controller");
+const router = express.Router();
+router.get("/", c.getAuthors);
+router.get("/:id", c.getAuthor);
+router.post("/", adminOnly, [body("name").trim().notEmpty(), body("role").optional().isIn(["admin", "author"])], validate, c.createAuthor);
+router.put("/:id", adminOnly, body("role").optional().isIn(["admin", "author"]), validate, c.updateAuthor);
+router.delete("/:id", adminOnly, c.deleteAuthor);
+module.exports = router;

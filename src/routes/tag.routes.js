@@ -1,0 +1,12 @@
+const express = require("express");
+const { body } = require("express-validator");
+const validate = require("../middleware/validate.middleware");
+const adminOnly = require("../middleware/role.middleware")("admin");
+const c = require("../controllers/tag.controller");
+const router = express.Router();
+router.get("/", c.getTags);
+router.post("/", adminOnly, body("name").trim().notEmpty(), validate, c.createTag);
+router.put("/:id", adminOnly, body("name").optional().trim().notEmpty(), validate, c.updateTag);
+router.post("/:id/merge", adminOnly, body("targetTagId").isMongoId(), validate, c.mergeTags);
+router.delete("/:id", adminOnly, c.deleteTag);
+module.exports = router;
