@@ -1,6 +1,6 @@
 const express = require("express");
 const { body, query } = require("express-validator");
-const { getMediaLibrary, uploadImage, validateImageUrl } = require("../controllers/media.controller");
+const { getMediaLibrary, uploadImage, validateImageUrl, deleteMedia } = require("../controllers/media.controller");
 const { handleImageUpload } = require("../middleware/upload.middleware");
 const validate = require("../middleware/validate.middleware");
 
@@ -11,6 +11,8 @@ router.get("/", [
   query("limit").optional().isInt({ min: 1, max: 100 }).withMessage("Limit must be between 1 and 100")
 ], validate, getMediaLibrary);
 router.post("/upload", handleImageUpload, uploadImage);
+
+router.delete("/:id", deleteMedia);
 
 router.post(
   "/validate-url",

@@ -348,6 +348,10 @@ const createBlog = async (req, res, next) => {
   try {
     const slug = await ensureUniqueSlug(req.body.slug || req.body.title);
     const category = await validateCategory(req.body.categoryId ?? req.body.category);
+    console.log('test');
+    console.log(req.body.authorName, req.user.name);
+    console.log(typeof req.body.authorName, typeof req.user.name);
+
     const post = new BlogPost({
       title: req.body.title,
       slug,
@@ -355,8 +359,10 @@ const createBlog = async (req, res, next) => {
       content: req.body.content,
       category,
       authorName: req.body.authorName || req.user.name,
-      authorRole: req.body.authorRole || req.user.role || ""
+      authorRole: req.body.authorRole || req.user.role 
     });
+
+    console.log(post);
 
     assignBlogFields(post, {
       ...req.body,

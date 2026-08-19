@@ -7,58 +7,63 @@ const analyticsEventSchema = new mongoose.Schema(
       ref: "BlogPost",
       default: null
     },
+
     postSlug: {
       type: String,
       default: "",
       trim: true,
       lowercase: true
     },
+
     eventType: {
       type: String,
       required: [true, "Event type is required"],
       enum: [
-        "view",
-        "scroll_25",
-        "scroll_50",
-        "scroll_75",
-        "scroll_90",
+        "page_view",
         "share",
-        "helpful_yes",
-        "helpful_no",
-        "newsletter_signup",
-        "generate_lead",
-        "click_cta",
-        "publish"
-      ]
+        "scroll_depth",
+        "cta_click",
+        "newsletter_view",
+        "newsletter_signup"
+      ],
+      trim: true
     },
+
     referrer: {
       type: String,
       default: "",
       trim: true
     },
+
     country: {
       type: String,
       default: "",
       trim: true
     },
+
     deviceType: {
       type: String,
       enum: ["mobile", "tablet", "desktop", "unknown"],
       default: "unknown"
     },
+
     method: {
       type: String,
       default: "",
       trim: true
     },
+
     ctaType: {
       type: String,
       default: "",
       trim: true
     },
+
     scrollDepth: {
       type: Number,
-      default: null
+      default: null,
+      min: 0,
+      max: 100
     }
   },
   {
@@ -67,6 +72,7 @@ const analyticsEventSchema = new mongoose.Schema(
   }
 );
 
+// Indexes
 analyticsEventSchema.index({ post: 1 });
 analyticsEventSchema.index({ postSlug: 1 });
 analyticsEventSchema.index({ eventType: 1 });
